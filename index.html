@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAEPO - Cuestionario de Afrontamiento al Estrés para Pacientes Oncológicos</title>
+      <link rel="icon" href="img/favicon.png">
+  <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* === ESTILOS GLOBALES === */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background-image: url('./img/fondo-escencial.jpg'); 
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      padding: 24px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid #e2e8f0;
+    }
+    .header h1 { color: #0f172a; font-size: 20px; font-weight: 700; }
+    .timer-badge {
+      background: #0b4a6e; color: white; padding: 8px 16px; border-radius: 12px;
+      font-size: 18px; font-weight: 700; box-shadow: 0 4px 6px rgba(11, 74, 110, 0.2);
+    }
+
+    /* NAVEGACIÓN PREGUNTA POR PREGUNTA */
+    .question-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .question-card {
+      background: #f8fafc;
+      padding: 30px;
+      border-radius: 15px;
+      border: 2px solid #e2e8f0;
+      margin-bottom: 20px;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .question-number {
+      font-size: 14px;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 20px;
+      color: #0f172a;
+      font-weight: 600;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option-btn {
+      padding: 18px 24px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      background: white;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 16px;
+      text-align: left;
+      color: #475569;
+      font-weight: 500;
+    }
+    .option-btn:hover {
+      border-color: #0b4a6e;
+      background: #f0f9ff;
+      transform: translateX(5px);
+    }
+    .option-btn.selected {
+      border-color: #0b4a6e;
+      background: #0b4a6e;
+      color: white;
+      font-weight: 600;
+    }
+    .navigation-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .nav-btn {
+      flex: 1;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn-prev {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .nav-btn-prev:hover {
+      background: #cbd5e1;
+    }
+    .nav-btn-prev:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .nav-btn-next {
+      background: linear-gradient(135deg, #0b4a6e 0%, #020f27 100%);
+      color: white;
+    }
+    .nav-btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(11, 74, 110, 0.3);
+    }
+    .nav-btn-next:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* SECCIONES */
+    .section { display: none; animation: fadeIn 0.4s ease-in-out; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* FORMULARIOS */
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; }
+    .form-input {
+      width: 100%; padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px;
+      font-size: 16px; transition: 0.3s;
+    }
+    .form-input:focus { border-color: #0b4a6e; outline: none; box-shadow: 0 0 0 3px rgba(11, 74, 110, 0.1); }
+
+    /* BOTONES */
+    .btn {
+      background: linear-gradient(135deg, #0b4a6e 0%, #020f27 100%);
+      color: white; border: none; padding: 14px 28px; border-radius: 10px;
+      font-size: 16px; font-weight: 600; cursor: pointer; width: 100%;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(11, 74, 110, 0.3); }
+    .btn:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
+
+    /* INSTRUCCIONES */
+    .instructions-box {
+      background: #f1f5f9; padding: 25px; border-radius: 12px; border-left: 5px solid #0b4a6e;
+      margin-bottom: 25px; line-height: 1.7; font-size: 15px; text-align: justify;
+    }
+    .instructions-box ul { margin-left: 20px; margin-top: 10px; }
+    .instructions-box li { margin-bottom: 5px; }
+
+    /* ESTADO INTERMEDIO */
+    .intermission { text-align: center; padding: 40px; }
+    .intermission h2 { color: #0b4a6e; margin-bottom: 15px; }
+
+    /* PROGRESS BAR */
+    .progress-container {
+      margin-bottom: 25px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0b4a6e, #1e88e5);
+      transition: width 0.3s;
+      border-radius: 5px;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .progress-text {
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+    .progress-percentage {
+      font-size: 13px;
+      color: #0b4a6e;
+      font-weight: 700;
+    }
+
+    /* ÍNDICES INFO */
+    .index-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .index-badge {
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .index-pos { background: #dcfce7; color: #166534; }
+    .index-neg { background: #fee2e2; color: #991b1b; }
+
+    .scale-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .scale-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .scale-positive { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .scale-negative { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* RESPONSIVE */
+    @media (max-width: 600px) {
+      .container { padding: 20px; }
+      .header h1 { font-size: 16px; }
+      .question-text { font-size: 18px; }
+      .option-btn { padding: 14px 18px; font-size: 14px; }
+      .scale-grid { grid-template-columns: 1fr; }
+    }
+
+    .btn-back-panel {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #0b4a6e;
+      color: #0b4a6e;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+    }
+
+    .btn-back-panel:hover {
+      background: #0b4a6e;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header" style="display: flex; align-items: center; justify-content: space-between; padding: 20px; background-color: white; border-radius: 15px; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; gap: 20px;">
+      <div style="flex: 1;">
+        <img src="./img/escencial-logo.png" alt="Escencial Consultora" style="width: 250px; height: auto; display: block;" />
+      </div>
+
+      <div style="flex: 2; text-align: right;">
+        <h1 id="pageTitle" style="margin: 0; font-size: 24px; color: #1a2a3a; line-height: 1.2; font-family: sans-serif;">
+          CAEPO - Afrontamiento al Estrés<br><span style="font-size: 14px; font-weight: 400; color: #64748b;">Pacientes Oncológicos</span>
+        </h1>
+        <div id="timerDisplay" class="timer-badge" style="display:none">00:00</div>
+      </div>
+    </div>
+  </div>  
+  
+  <!-- ========== REGISTRO ========== -->
+  <div id="loginSection" class="section active">
+    <h2 style="margin-bottom: 20px; color: #0f172a;">Registro del Evaluado</h2>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="userName" class="form-input" placeholder="Ingrese su nombre">
+    </div>
+    <div class="form-group">
+      <label>Apellido</label>
+      <input type="text" id="userLast" class="form-input" placeholder="Ingrese su apellido">
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="userEmail" class="form-input" placeholder="Ingrese su correo">
+    </div>
+    <button class="btn" onclick="goToInstructions()">Continuar</button>
+  </div>
+
+  <!-- ========== INSTRUCCIONES ========== -->
+  <div id="instSection" class="section">
+    <h2 style="margin-bottom: 20px; color: #0f172a;">Instrucciones Generales</h2>
+    <div class="instructions-box">
+      <p>El <strong>CAEPO (Cuestionario de Afrontamiento al Estrés para Pacientes Oncológicos)</strong> es un instrumento que evalúa las estrategias de afrontamiento (conductas y cogniciones) que utiliza ante situaciones de estrés relacionadas con el diagnóstico de su enfermedad.</p>
+      <br>
+      <p>Se miden <strong>7 escalas</strong> agrupadas en dos categorías:</p>
+      <br>
+      <div class="index-info" style="flex-direction: column;">
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+          <span class="index-badge index-pos">Escalas Positivas (+)</span>
+        </div>
+        <div class="scale-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 12px;">
+          <span class="scale-item scale-positive">ELA - Enfrentamiento y Lucha Activa</span>
+          <span class="scale-item scale-positive">ACE - Autocontrol y Control Emocional</span>
+          <span class="scale-item scale-positive">BAS - Búsqueda de Apoyo Social</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+          <span class="index-badge index-neg">Escalas Negativas (−)</span>
+        </div>
+        <div class="scale-grid" style="grid-template-columns: 1fr 1fr;">
+          <span class="scale-item scale-negative">APA - Ansiedad y Preocupación Ansiosa</span>
+          <span class="scale-item scale-negative">PRP - Pasividad y Resignación Pasiva</span>
+          <span class="scale-item scale-negative">HD - Huida y Distanciamiento</span>
+          <span class="scale-item scale-negative">N - Negación</span>
+        </div>
+      </div>
+      <br>
+      <p><strong>Recomendaciones:</strong></p>
+      <ul>
+        <li>No hay respuestas buenas ni malas</li>
+        <li>Cada persona puede resolver sus problemas de la forma que considere más conveniente</li>
+        <li>Responda con la mayor sinceridad según cómo se <strong>comporta en esta situación</strong></li>
+        <li>No emplee demasiado tiempo en cada frase</li>
+        <li>Puede volver a preguntas anteriores si lo necesita</li>
+        <li>Tiempo estimado: aproximadamente 25 minutos</li>
+      </ul>
+    </div>
+    <button class="btn" onclick="startTest()">COMENZAR TEST</button>
+  </div>
+
+  <!-- ========== TEST CON NAVEGACIÓN PREGUNTA POR PREGUNTA ========== -->
+  <div id="testSection" class="section">
+    <div class="progress-container">
+      <div class="progress-bar"><div id="progressBar" class="progress-fill" style="width: 0%"></div></div>
+      <div class="progress-info">
+        <span class="progress-text">Pregunta <span id="currentQuestion">1</span> de <span id="totalQuestions">40</span></span>
+        <span class="progress-percentage" id="progressPercent">0%</span>
+      </div>
+    </div>
+
+    <div class="question-container">
+      <div class="question-card" id="questionCard">
+        <div class="question-number" id="questionNumber">Pregunta 1 de 40</div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-container" id="optionsContainer"></div>
+      </div>
+
+      <div class="navigation-buttons">
+        <button class="nav-btn nav-btn-prev" id="btnPrev" onclick="previousQuestion()" disabled>
+          ← Anterior
+        </button>
+        <button class="nav-btn nav-btn-next" id="btnNext" onclick="nextQuestion()" disabled>
+          Siguiente →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FINAL ========== -->
+  <div id="finalSection" class="section intermission">
+    <h2 style="color: #059669;">¡Test CAEPO Completado!</h2>
+    <div style="font-size: 60px; margin: 20px 0;">✅</div>
+    <p>Ha completado el Cuestionario de Afrontamiento al Estrés para Pacientes Oncológicos.</p>
+    <p style="margin-top: 10px;">Sus respuestas han sido registradas correctamente.</p>
+    <div id="loadingMsg" style="margin-top:20px; color:#0b4a6e; font-weight:bold;">Guardando datos...</div>
+  </div>
+
+</div>
+
+<script>
+/* ===== FUNCIÓN COMPARTIDA: ENVÍO CON ADMIN + REENVÍO ===== */
+function enviarConReenvioSimultaneo(payload, googleScriptUrl) {
+    // ENVÍO PRINCIPAL (siempre se ejecuta)
+    fetch(googleScriptUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    }).then(() => {
+      console.log("Datos enviados correctamente");
+    }).catch(err => {
+      console.error("Error al enviar:", err);
+    });
+
+    // REENVÍOS OPCIONALES (admin y usuario)
+    const sessionUser = JSON.parse(localStorage.getItem('sessionUser')) || {};
+    let permisoRaw = localStorage.getItem('PERMISO_REENVIO') || 'NO';
+    const permisoReenvio = permisoRaw.replace(/"/g, '');
+
+    const emailAdmin = sessionUser.adminEmail || null;
+    const emailUsuario = payload.fila[2] || null;
+
+    const enviar = (emailDestino) => {
+      const copiaPayload = JSON.parse(JSON.stringify(payload));
+      copiaPayload.fila[2] = emailDestino;
+
+      return fetch(googleScriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(copiaPayload)
+      });
+    };
+
+    if (emailAdmin) {
+      enviar(emailAdmin);
+    }
+
+    if (permisoReenvio === "SI" && emailUsuario) {
+      setTimeout(() => enviar(emailUsuario), 400);
+    }
+  }
+
+
+  // ========== DATOS: TODAS LAS PREGUNTAS DEL CAEPO ==========
+  // Opciones: 0=Nunca, 1=Algunas veces, 2=Muchas veces, 3=Casi siempre
+  // Escalas positivas: ELA, ACE, BAS | Escalas negativas: APA, PRP, HD, N
+  // Ítem 36 es el único con puntuación inversa
+  const ALL_QUESTIONS = [
+    { id: 1,  text: "Habitualmente cuando me siento nervioso, procuro hacer cosas que me tranquilicen tales como pasear, leer, ver la televisión u otras cosas.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 2,  text: "Estoy dispuesto a plantarle cara a esta situación, aunque esté preocupado o nervioso.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 3,  text: "Cuando estoy preocupado como ahora, procuro pensar en algo agradable y positivo.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 4,  text: "Si estoy preocupado suelo pensar en cosas que me hacen sentir peor.", inverso: false, escala: "APA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 5,  text: "He procurado hablar con aquellas personas que pueden ayudarme en mi situación.", inverso: false, escala: "BAS", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 6,  text: "Pienso que esto que me sucede es porque no me he ocupado adecuadamente de mi salud.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 7,  text: "Pienso que, respecto a lo que me ocurre ahora, las cosas me van a salir bien.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 8,  text: "Prefiero olvidarme de lo que me ocurre y no pensar en ello.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 9,  text: "Evito hablar de lo que me pasa porque no me gusta este tema.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 10, text: "Hablo de mis preocupaciones con personas que me son cercanas: familia, amigos, etc.", inverso: false, escala: "BAS", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 11, text: "Pienso que en este caso no puedo hacer nada y lo mejor es aceptar las cosas como son.", inverso: false, escala: "PRP", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 12, text: "Trato de convencerme a mí mismo de que todo va a salir bien.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 13, text: "Creo que esta situación pasará pronto y volveré cuanto antes a mi vida habitual.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 14, text: "Pienso constantemente en el problema que tengo con mi salud.", inverso: false, escala: "APA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 15, text: "Creo que voy a necesitar la ayuda de otras personas para superar esto.", inverso: false, escala: "BAS", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 16, text: "Siento que lo que me está sucediendo me ayuda a saber de verdad las cosas que son importantes en la vida.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 17, text: "Estoy dispuesto a luchar para que todo salga bien.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 18, text: "Me gusta pensar que lo que me sucede no es real, que no me pasa nada.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 19, text: "Intento compartir mis emociones con algunas personas.", inverso: false, escala: "BAS", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 20, text: "Creo que los demás exageran y que en realidad lo que me sucede carece de importancia.", inverso: false, escala: "N", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 21, text: "Procuro ser fuerte y plantar cara a mi problema de salud.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 22, text: "Siempre que estoy solo, pienso en lo que me está sucediendo ahora.", inverso: false, escala: "APA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 23, text: "Pienso que lo mejor es dejar que las cosas sigan su curso.", inverso: false, escala: "PRP", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 24, text: "Confío en mi fuerza de voluntad para que todo salga bien.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 25, text: "Procuro controlar mis emociones.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 26, text: "Pienso que no voy a ser capaz de soportar esta situación.", inverso: false, escala: "APA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 27, text: "Pienso que pueden haberse equivocado respecto a la gravedad de mi problema de salud.", inverso: false, escala: "N", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 28, text: "Intento mostrarme sereno y animado.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 29, text: "Pienso constantemente lo que sería mi vida si no hubiera enfermado.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 30, text: "Creo que la mejor solución para que todo salga bien es rezar.", inverso: false, escala: "PRP", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 31, text: "Hago todo lo que me mandan porque creo que es bueno para mi recuperación.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 32, text: "Creo que aunque supere esta situación, quedaré muy afectado y nada será como antes.", inverso: false, escala: "APA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 33, text: "Muestro mis sentimientos y estados de ánimo ante las personas importantes para mí.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 34, text: 'Me doy por vencido en esta situación y pienso que "lo que tenga que ser será".', inverso: false, escala: "PRP", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 35, text: "Pienso que las cosas ocurren y que nada puedo hacer para cambiar los acontecimientos.", inverso: false, escala: "PRP", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 36, text: "La verdad es que estoy muy preocupado por mi salud.", inverso: true, escala: "APA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 37, text: "Creo que en esta situación lo mejor es aceptar las cosas como vienen.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 38, text: "Procuro evadirme y no pensar en lo que me pasa.", inverso: false, escala: "HD", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 39, text: "Creo que si en otras ocasiones he superado mis problemas, ahora también lo lograré.", inverso: false, escala: "ELA", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] },
+    { id: 40, text: "Prefiero distraerme y no pensar en cosas negativas respecto a mi situación actual.", inverso: false, escala: "ACE", opciones: ["0 — Nunca", "1 — Algunas veces", "2 — Muchas veces", "3 — Casi siempre"] }
+  ];
+
+  // ========== ESTADO GLOBAL ==========
+  let user = {};
+  let answers = {};
+  let currentQuestionIndex = 0;
+  let timeStart = 0;
+  let timerInterval;
+  let elapsedSeconds = 0;
+
+  // ========== NAVEGACIÓN ==========
+  function showSection(sectionId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(sectionId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function goToInstructions() {
+    const n = document.getElementById('userName').value.trim();
+    const l = document.getElementById('userLast').value.trim();
+    const e = document.getElementById('userEmail').value.trim();
+    if(!n || !l || !e) return alert("Complete todos los campos");
+    user = { name: n, lastname: l, email: e };
+    showSection('instSection');
+  }
+
+  // ========== INICIAR TEST ==========
+  function startTest() {
+    currentQuestionIndex = 0;
+    timeStart = Date.now();
+    showSection('testSection');
+    document.getElementById('timerDisplay').style.display = 'block';
+    elapsedSeconds = 0;
+    startTimer();
+    renderQuestion();
+  }
+
+  // ========== RENDERIZAR PREGUNTA ACTUAL ==========
+  function renderQuestion() {
+    const question = ALL_QUESTIONS[currentQuestionIndex];
+    const totalQuestions = ALL_QUESTIONS.length;
+    
+    document.getElementById('currentQuestion').innerText = currentQuestionIndex + 1;
+    document.getElementById('totalQuestions').innerText = totalQuestions;
+    document.getElementById('questionNumber').innerText = `Pregunta ${currentQuestionIndex + 1} de ${totalQuestions}`;
+    
+    const progress = Math.round(((currentQuestionIndex + 1) / totalQuestions) * 100);
+    document.getElementById('progressBar').style.width = progress + '%';
+    document.getElementById('progressPercent').innerText = progress + '%';
+    
+    // Indicador de instrucción
+    const instructionText = '<div style="background: #f0f9ff; padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 14px; color: #0b4a6e; font-weight: 600;">Indique en qué medida coincide con su forma de COMPORTARSE EN ESTA SITUACIÓN</div>';
+    
+    document.getElementById('questionText').innerHTML = instructionText + question.text;
+    
+    const optionsContainer = document.getElementById('optionsContainer');
+    optionsContainer.innerHTML = '';
+    
+    question.opciones.forEach((opcion, idx) => {
+      const isSelected = answers[question.id] === idx;
+      const btn = document.createElement('button');
+      btn.className = 'option-btn' + (isSelected ? ' selected' : '');
+      btn.innerText = opcion;
+      btn.onclick = () => selectAnswer(idx);
+      optionsContainer.appendChild(btn);
+    });
+    
+    document.getElementById('btnPrev').disabled = currentQuestionIndex === 0;
+    document.getElementById('btnNext').disabled = answers[question.id] === undefined;
+    
+    const btnNext = document.getElementById('btnNext');
+    if (currentQuestionIndex === totalQuestions - 1) {
+      btnNext.innerText = 'Finalizar →';
+    } else {
+      btnNext.innerText = 'Siguiente →';
+    }
+  }
+
+  // ========== SELECCIONAR RESPUESTA ==========
+  function selectAnswer(value) {
+    const question = ALL_QUESTIONS[currentQuestionIndex];
+    answers[question.id] = value;
+    
+    const buttons = document.querySelectorAll('.option-btn');
+    buttons.forEach((btn, idx) => {
+      if (idx === value) {
+        btn.classList.add('selected');
+      } else {
+        btn.classList.remove('selected');
+      }
+    });
+    
+    document.getElementById('btnNext').disabled = false;
+  }
+
+  // ========== NAVEGACIÓN ENTRE PREGUNTAS ==========
+  function previousQuestion() {
+    if (currentQuestionIndex > 0) {
+      currentQuestionIndex--;
+      renderQuestion();
+    }
+  }
+
+  function nextQuestion() {
+    const question = ALL_QUESTIONS[currentQuestionIndex];
+    
+    if (answers[question.id] === undefined) {
+      alert('Por favor, seleccione una respuesta antes de continuar.');
+      return;
+    }
+    
+    if (currentQuestionIndex === ALL_QUESTIONS.length - 1) {
+      finishTest();
+      return;
+    }
+    
+    currentQuestionIndex++;
+    renderQuestion();
+  }
+
+  // ========== FINALIZAR TEST ==========
+  function finishTest() {
+    const totalAnswered = Object.keys(answers).length;
+    if (totalAnswered < 40) {
+      if (!confirm(`Ha respondido ${totalAnswered} de 40 preguntas.\n\n¿Desea finalizar de todos modos?`)) {
+        return;
+      }
+    }
+    
+    clearInterval(timerInterval);
+    document.getElementById('timerDisplay').style.display = 'none';
+    showSection('finalSection');
+    sendResults();
+  }
+
+  // ========== CALCULAR PUNTUACIONES CON INVERSIÓN ==========
+  function calcularPuntuaciones() {
+    let puntuaciones = [];
+    
+    ALL_QUESTIONS.forEach(item => {
+      if (answers[item.id] !== undefined) {
+        let valor = answers[item.id];
+        // Si el ítem es inverso (solo ítem 36), invertir la puntuación
+        if (item.inverso) {
+          valor = 3 - valor; // 0->3, 1->2, 2->1, 3->0
+        }
+        puntuaciones.push(`${item.id};${valor}`);
+      }
+    });
+    
+    return puntuaciones.join(', ');
+  }
+
+  // ========== ENVIAR RESULTADOS ==========
+  function sendResults() {
+    const tiempoTotal = formatTimeUsed(timeStart, Date.now());
+    const puntuaciones = calcularPuntuaciones();
+
+    // Formato: {PI: tiempo - respuestas}
+    const respuestasFinal = `{PI: ${tiempoTotal} - ${puntuaciones}}`;
+
+    const now = new Date();
+    const fechaHora = now.toLocaleString('es-AR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    });
+
+    // Fila ordenada: Fecha | Nombre | Apellido | Correo | Respuestas
+    const filaOrdenada = [
+      fechaHora,
+      user.name || "SinNombre",
+      user.lastname || "SinApellido",
+      user.email || "SinEmail",
+      respuestasFinal
+    ];
+
+    const payload = {
+      nombreHoja: "Respuestas",
+      fila: filaOrdenada
+    };
+
+    console.log("Enviando a la base de datos:", payload);
+
+    // URL DE GOOGLE APPS SCRIPT
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzZKY7NM4JKNgq-OR-u5So7WSyVRfhCx4pxjkKWR8iShQK0CmW9R2sDj-N-M3CMeHy9cg/exec';
+
+    enviarConReenvioSimultaneo(payload, GOOGLE_SCRIPT_URL);
+
+    // Feedback visual
+    const msg = document.getElementById('loadingMsg');
+    msg.innerText = "¡Resultados CAEPO guardados correctamente!";
+    msg.style.color = "#059669";
+  }
+
+  // ========== FUNCIONES DE UTILIDAD ==========
+  function formatTimeUsed(startTime, endTime) {
+    if(!startTime || !endTime) return "0m 0s";
+    const diffMs = endTime - startTime;
+    const totalSeconds = Math.floor(diffMs / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${minutes}m ${seconds}s`;
+  }
+
+  // ========== TIMER ==========
+  function startTimer() {
+    updateTimer();
+    timerInterval = setInterval(() => {
+      elapsedSeconds++;
+      updateTimer();
+    }, 1000);
+  }
+
+  function updateTimer() {
+    const m = Math.floor(elapsedSeconds / 60).toString().padStart(2,'0');
+    const s = (elapsedSeconds % 60).toString().padStart(2,'0');
+    document.getElementById('timerDisplay').innerText = `${m}:${s}`;
+  }
+
+  function volverAlPanelUsuarios() {
+    window.location.href = "../../usuarios.html";
+  }
+
+</script>
+</body>
+</html>
